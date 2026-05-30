@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日常餘裕 - 永久保存版</title>
+    <style>
+        :root {
+            --bg-color: #A0E9FF;
+            --card-bg: #FFFFFF;
+            --primary-color: #FF007F;
+            --accent-green: #39FF14;
+            --accent-orange: #FF6700;
+            --danger-color: #FF4500;
+            --text-main: #1A1A1A;
+            --text-light: #555555;
+            --border-radius: 20px;
+        }
+
+        body { font-family: 'SF Pro Display', Arial, sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .app-container { width: 100%; max-width: 400px; }
+        .card { background: var(--card-bg); border-radius: var(--border-radius); padding: 25px; margin-bottom: 20px; box-shadow: 10px 10px 0px rgba(0,0,0,0.1); border: 3px solid var(--text-main); }
+        h2 { font-weight: 900; color: var(--primary-color); margin-top: 0; }
+        input, select { width: 100%; padding: 15px; margin-bottom: 12px; border: 3px solid var(--text-main); border-radius: 10px; box-sizing: border-box; font-size: 16px; font-weight: bold; }
+        .btn-primary { width: 100%; background-color: var(--primary-color); color: white; border: 3px solid var(--text-main); padding: 16px; border-radius: 10px; font-size: 18px; cursor: pointer; font-weight: 900; }
+        .btn-add-fixed { background-color: #CCFF00; color: var(--text-main); border: 3px solid var(--text-main); padding: 12px; border-radius: 10px; font-weight: 900; cursor: pointer; width: 100%; margin-bottom: 15px; }
+        .btn-edit-setup { background-color: #E0E0E0; color: var(--text-main); border: 3px solid var(--text-main); padding: 10px; border-radius: 10px; font-weight: 900; cursor: pointer; width: 100%; margin-bottom: 20px; font-size: 14px; }
+        .fixed-item-list { background: #F9F9F9; border: 3px solid var(--text-main); border-radius: 10px; padding: 15px; margin-bottom: 15px; }
+        .fixed-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 2px dashed #DDD; }
+        .btn-delete { background: none; border: none; color: var(--danger-color); cursor: pointer; font-size: 18px; font-weight: bold; }
+        .envelope-card { background: white; border-radius: 15px; padding: 18px; border: 3px solid var(--text-main); box-shadow: 5px 5px 0px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .progress-bar-bg { background-color: #EEE; height: 16px; border-radius: 8px; border: 2px solid var(--text-main); margin-top: 10px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background-color: var(--accent-green); transition: width 0.3s; }
+        .btn-orange { width: 100%; background-color: var(--accent-orange); color: white; border: 3px solid var(--text-main); padding: 16px; border-radius: 10px; font-weight: 900; cursor: pointer; }
+        .history-item { border-bottom: 2px dashed #000; padding: 15px 0; display: flex; justify-content: space-between; }
+        .btn-reset { background: #FF4500; color: white; border: 2px solid #000; padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div id="mainHeader" style="text-align: center; margin-bottom: 25px;">
+        <h1 style="background: white; padding: 10px; border: 4px solid #000; display: inline-block; transform: rotate(-2deg);">日常餘裕</h1>
+    </div>
+
+    <div class="card" id="setupSection">
+        <h2>1. 本月月薪</h2>
+        <input type="number" id="salaryInput" value="50000">
+
+        <h2>2. 固定支出</h2>
+        <div id="fixedListArea" class="fixed-item-list" style="display:none;"></div>
+        <div style="display: flex; gap: 8px;">
+            <input type="text" id="fixedItemName" placeholder="品項 (房租)" style="flex: 1.5;">
+            <input type="number" id="fixedItemAmount" placeholder="金額" style="flex: 1;">
+        </div>
+        <button class="btn-add-fixed" onclick="addFixedItem()">＋ 新增固定品項</button>
+        <h3 style="text-align: right; margin-top: 0;">總計：$<span id="fixedTotalLabel">0</span></h3>
+        <button class="btn-primary" onclick="calculateBudget()">確認並分配餘額</button>
+        <div style="text-align: center;"><button class="btn-reset" onclick="clearAllData()">⚠️ 清除所有紀錄</button></div>
+    </div>
+
+    <div id="trackingSection" style="display:none;">
+        <button class="btn-edit-setup" onclick="returnToSetup()">⚙️ 調整月薪與固定開銷</button>
+        <div class="card">
+            <h2>快速記帳</h2>
+            <select id="expenseCategory">
+                <option value="0">生活開銷 (30%)</option>
+                <option value="1">交際 (20%)</option>
+                <option value="2">學習 (15%)</option>
+                <option value="3">旅行 (10%)</option>
+                <option value="4">投資 (25%)</option>
+            </select>
+            <input type="date" id="expenseDate">
+            <input type="text" id="expenseItem" placeholder="買了什麼？">
+            <input type="number" id="expenseAmount" placeholder="支出金額">
+            <button class="btn-primary" onclick="recordExpense()">記一筆</button>
+        </div>
+        <h2 style="color: white; -webkit-text-stroke: 1px #000; margin-left: 5px;">本月剩餘可用</h2>
+        <div id="envelopeContainer"></div>
+        <button class="btn-orange" onclick="goToHistoryPage()" style="margin-top: 20px;">📊 查看歷史紀錄</button>
+    </div>
+
+    <div id="historyPageSection" style="display: none;">
+        <button class="btn-orange" onclick="goBackToTracking()" style="background:#CCFF00; color:#000; margin-bottom:20px;">⬅ 返回記帳</button>
+        <div class="card">
+            <h2 style="color: var(--accent-orange);">歷史消費明細</h2>
+            <div id="historyItemsContainer"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let categories = [
+        { name: "生活開銷", ratio: 0.30, total: 0, spent: 0 },
+        { name: "交際", ratio: 0.20, total: 0, spent: 0 },
+        { name: "學習", ratio: 0.15, total: 0, spent: 0 },
+        { name: "旅行", ratio: 0.10, total: 0, spent: 0 },
+        { name: "投資", ratio: 0.25, total: 0, spent: 0 }
+    ];
+    let fixedItems = [];
+    let expenseRecords = [];
+    let hasSetup = false;
+
+    // --- 初始化讀取存檔 ---
+    window.onload = function() {
+        const savedCategories = localStorage.getItem('categories');
+        const savedFixedItems = localStorage.getItem('fixedItems');
+        const savedRecords = localStorage.getItem('expenseRecords');
+        const savedSetupStatus = localStorage.getItem('hasSetup');
+
+        if (savedCategories) categories = JSON.parse(savedCategories);
+        if (savedFixedItems) fixedItems = JSON.parse(savedFixedItems);
+        if (savedRecords) expenseRecords = JSON.parse(savedRecords);
+        
+        if (savedSetupStatus === 'true') {
+            hasSetup = true;
+            document.getElementById('setupSection').style.display = 'none';
+            document.getElementById('trackingSection').style.display = 'block';
+            renderFixedList();
+            renderDashboard();
+        }
+
+        const today = new Date();
+        document.getElementById('expenseDate').value = today.toISOString().substr(0, 10);
+    };
+
+    function saveData() {
+        localStorage.setItem('categories', JSON.stringify(categories));
+        localStorage.setItem('fixedItems', JSON.stringify(fixedItems));
+        localStorage.setItem('expenseRecords', JSON.stringify(expenseRecords));
+        localStorage.setItem('hasSetup', hasSetup);
+    }
+
+    function clearAllData() {
+        if(confirm("確定要刪除所有資料重新開始嗎？")){
+            localStorage.clear();
+            location.reload();
+        }
+    }
+
+    // --- 固定支出 ---
+    function addFixedItem() {
+        const nameInput = document.getElementById('fixedItemName');
+        const amountInput = document.getElementById('fixedItemAmount');
+        const name = nameInput.value.trim();
+        const amount = parseInt(amountInput.value);
+        if (!name || isNaN(amount)) return;
+        fixedItems.push({ id: Date.now(), name, amount });
+        nameInput.value = ''; amountInput.value = '';
+        renderFixedList();
+        saveData();
+    }
+
+    function deleteFixedItem(id) {
+        fixedItems = fixedItems.filter(item => item.id !== id);
+        renderFixedList();
+        saveData();
+    }
+
+    function renderFixedList() {
+        const listArea = document.getElementById('fixedListArea');
+        const totalLabel = document.getElementById('fixedTotalLabel');
+        listArea.innerHTML = '';
+        listArea.style.display = fixedItems.length > 0 ? 'block' : 'none';
+        let total = 0;
+        fixedItems.forEach(item => {
+            total += item.amount;
+            listArea.innerHTML += `<div class="fixed-item"><span>${item.name} ($${item.amount.toLocaleString()})</span><button class="btn-delete" onclick="deleteFixedItem(${item.id})">🗑️</button></div>`;
+        });
+        totalLabel.innerText = total.toLocaleString();
+    }
+
+    // --- 預算計算 ---
+    function calculateBudget() {
+        const salary = parseInt(document.getElementById('salaryInput').value) || 0;
+        const fixedTotal = fixedItems.reduce((sum, item) => sum + item.amount, 0);
+        const netIncome = salary - fixedTotal;
+        if (netIncome <= 0) return alert("支出超過收入！");
+        categories.forEach(cat => cat.total = Math.floor(netIncome * cat.ratio));
+        hasSetup = true;
+        document.getElementById('setupSection').style.display = 'none';
+        document.getElementById('trackingSection').style.display = 'block';
+        renderDashboard();
+        saveData();
+    }
+
+    function returnToSetup() {
+        document.getElementById('setupSection').style.display = 'block';
+        document.getElementById('trackingSection').style.display = 'none';
+    }
+
+    // --- 記帳功能 ---
+    function recordExpense() {
+        const amount = parseInt(document.getElementById('expenseAmount').value);
+        const categoryIndex = document.getElementById('expenseCategory').value;
+        const item = document.getElementById('expenseItem').value || '未命名';
+        const date = document.getElementById('expenseDate').value;
+        if (isNaN(amount) || amount <= 0) return;
+        categories[categoryIndex].spent += amount;
+        expenseRecords.unshift({ date: date.split('-').slice(1).join('/'), rawDate: date, category: categories[categoryIndex].name, item, amount });
+        expenseRecords.sort((a, b) => new Date(b.rawDate) - new Date(a.rawDate));
+        document.getElementById('expenseAmount').value = '';
+        document.getElementById('expenseItem').value = '';
+        renderDashboard();
+        saveData();
+    }
+
+    function renderDashboard() {
+        const container = document.getElementById('envelopeContainer');
+        container.innerHTML = '';
+        categories.forEach(cat => {
+            const balance = cat.total - cat.spent;
+            const percent = Math.min((cat.spent / cat.total) * 100, 100);
+            let barColor = 'var(--accent-green)';
+            if (percent >= 90) barColor = 'yellow';
+            if (percent >= 100) barColor = 'var(--danger-color)';
+            container.innerHTML += `<div class="envelope-card"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:900; color:var(--primary-color);">${cat.name}</span><span style="font-weight:900; font-size:22px;">$${balance.toLocaleString()}</span></div><div style="font-size:12px; font-weight:bold; margin-top:5px; color:#666;">額度 $${cat.total.toLocaleString()} / 已花 $${cat.spent.toLocaleString()}</div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${percent}%; background-color:${barColor};"></div></div></div>`;
+        });
+    }
+
+    function goToHistoryPage() { document.getElementById('trackingSection').style.display = 'none'; document.getElementById('historyPageSection').style.display = 'block'; renderHistoryItems(); }
+    function goBackToTracking() { document.getElementById('historyPageSection').style.display = 'none'; document.getElementById('trackingSection').style.display = 'block'; }
+    function renderHistoryItems() {
+        const container = document.getElementById('historyItemsContainer');
+        container.innerHTML = expenseRecords.length ? '' : '<p style="text-align:center;">尚無紀錄</p>';
+        expenseRecords.forEach(rec => {
+            container.innerHTML += `<div class="history-item"><div><div style="font-weight:900; font-size:18px;">${rec.item}</div><div style="font-size:12px; color:#666; font-weight:bold;">${rec.date} · ${rec.category}</div></div><div style="font-weight:900; font-size:20px; color:var(--danger-color);">$${rec.amount.toLocaleString()}</div></div>`;
+        });
+    }
+</script>
+</body>
+</html>
